@@ -1,6 +1,8 @@
-"""Back-of-envelope model: what Georgia's planned data-center load means in energy,
-emissions, water, and SMR-equivalents. Every input is listed with its source/assumption."""
+"""First-order Georgia data-center energy scenarios; see docs/methodology.md."""
+import argparse
+import csv
 import json
+from pathlib import Path
 
 HOURS = 8760
 
@@ -23,30 +25,69 @@ NGCC_T_PER_MWH = 0.37               # typical combined-cycle gas plant (assumpti
 def twh(gw, lf):
     return gw * lf * HOURS / 1000
 
-out = {}
-out["dc_energy_twh"] = {k: round(twh(DC_NEW_GW, lf), 1) for k, lf in LOAD_FACTORS.items()}
-out["dc_share_of_2024_sales_pct"] = {k: round(100 * v / GA_RETAIL_2024_TWH, 1) for k, v in out["dc_energy_twh"].items()}
-mid = out["dc_energy_twh"]["mid"]
-out["openai_twh_mid"] = round(twh(OPENAI_GW, LOAD_FACTORS["mid"]), 1)
-out["openai_share_pct"] = round(100 * out["openai_twh_mid"] / GA_RETAIL_2024_TWH, 1)
-
-ga_t_per_mwh = GA_CO2_LB_PER_MWH * 0.000453592
-out["co2_mt_mid"] = {"GA 2024 grid avg": round(mid * ga_t_per_mwh, 1),
-                     "New gas combined cycle": round(mid * NGCC_T_PER_MWH, 1)}
 
 def mgd(liters_per_year):
     return liters_per_year / 3.78541 / 365 / 1e6
 
-out["water_direct_mgd_mid"] = {k: round(mgd(mid * 1e9 * w), 1) for k, w in WUE.items()}
-out["water_indirect_mgd_mid"] = round(mgd(mid * 1e9 * INDIRECT_L_PER_KWH), 0)
 
-smr_twh = SMR_MW * SMR_CF * HOURS / 1e6
-out["smr_twh_each"] = round(smr_twh, 2)
-out["smr_units_energy_mid"] = round(mid / smr_twh, 1)
-out["smr_units_capacity"] = round(DC_NEW_GW * 1000 / SMR_MW, 1)
-n = round(mid / smr_twh)
-out["smr_cost_b"] = {"all FOAK": round(n * SMR_FOAK_B), "1 FOAK + rest NOAK": round(SMR_FOAK_B + (n - 1) * SMR_NOAK_B)}
-out["smr_units_used_for_cost"] = n
+def calculate(load_gw=DC_NEW_GW, load_factors=None):
+    """Return annual scenarios. Retain full precision until presentation."""
+    factors = LOAD_FACTORS if load_factors is None else load_factors
+    if load_gw < 0 or not factors or any(not 0 <= lf <= 1 for lf in factors.values()):
+        raise ValueError("Load must be nonnegative and load factors must be between 0 and 1")
+    scenarios = {}
+    smr_energy = SMR_MW * SMR_CF * HOURS / 1e6
+    for name, lf in factors.items():
+        energy = twh(load_gw, lf)
+        units = energy / smr_energy
+        # Nearest-unit illustration reproduces the presentation, not a build plan.
+        cost_units = round(units)
+        scenarios[name] = {
+            "load_factor": lf,
+            "energy_twh": energy,
+            "share_of_2024_sales_pct": energy / GA_RETAIL_2024_TWH * 100,
+            "co2_mt_grid_average": energy * GA_CO2_LB_PER_MWH * 0.000453592,
+            "co2_mt_new_gas": energy * NGCC_T_PER_MWH,
+            "direct_water_mgd": {label: mgd(energy * 1e9 * wue) for label, wue in WUE.items()},
+            "indirect_water_mgd": mgd(energy * 1e9 * INDIRECT_L_PER_KWH),
+            "smr_energy_equivalent_units": units,
+            "smr_capacity_equivalent_units": load_gw * 1000 / SMR_MW,
+            "smr_units_used_for_cost": cost_units,
+            "smr_cost_all_foak_billion_usd": cost_units * SMR_FOAK_B,
+            "smr_cost_first_foak_rest_noak_billion_usd": (SMR_FOAK_B + (cost_units - 1) * SMR_NOAK_B) if cost_units else 0,
+        }
+    return {
+        "inputs": {"new_load_gw": load_gw, "baseline_sales_twh": GA_RETAIL_2024_TWH,
+                   "hours_per_year": HOURS, "smr_mw": SMR_MW, "smr_capacity_factor": SMR_CF},
+        "scenarios": scenarios,
+        "openai_reference": {"contract_gw": OPENAI_GW, "load_factor": 0.75,
+                             "energy_twh": twh(OPENAI_GW, 0.75),
+                             "share_of_2024_sales_pct": twh(OPENAI_GW, 0.75) / GA_RETAIL_2024_TWH * 100},
+    }
 
-print(json.dumps(out, indent=2))
-json.dump(out, open("/home/claude/analysis/results.json", "w"), indent=2)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--load-gw", type=float, default=DC_NEW_GW)
+    parser.add_argument("--output-dir", type=Path, default=Path("outputs"))
+    args = parser.parse_args()
+    try:
+        results = calculate(args.load_gw)
+    except ValueError as exc:
+        parser.error(str(exc))
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    (args.output_dir / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    rows = [{"scenario": name, **{k: v for k, v in values.items() if not isinstance(v, dict)}}
+            for name, values in results["scenarios"].items()]
+    with (args.output_dir / "scenarios.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print("Scenario   Energy (TWh/yr)   Share of 2024 sales")
+    for name, values in results["scenarios"].items():
+        print(f"{name:<10} {values['energy_twh']:>8.1f}           {values['share_of_2024_sales_pct']:>5.1f}%")
+    print(f"Saved results.json and scenarios.csv to {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()
