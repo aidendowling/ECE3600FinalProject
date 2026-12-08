@@ -1,0 +1,16 @@
+# Python and environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Local working material kept out of the submission
+docs/
+tests/
+outputs/
+
+# macOS and Office metadata
+.DS_Store
+._*
+~$*

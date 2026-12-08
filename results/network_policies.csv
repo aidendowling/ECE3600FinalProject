@@ -1,0 +1,7 @@
+profile,policy,idle_fraction,util_target,daily_kwh,saving_pct,spine_hours,full_delivery_hours,burst_full_delivery_hours,n1_full_delivery_hours,n1_burst_full_delivery_hours,worst_n1_burst_delivery_pct
+cloud_diurnal,all_active,0.75,0.8,887.877375,0.0,192,24,24,24,21,93.64548494983278
+cloud_diurnal,min_active,0.75,0.8,748.105375,15.742263958466108,109,24,24,18,0,0.0
+cloud_diurnal,n1_reliable,0.75,0.8,758.209375,14.604268973516755,115,24,24,24,6,80.0
+ai_training,all_active,0.75,0.8,937.728,0.0,192,24,24,24,24,100.0
+ai_training,min_active,0.75,0.8,856.896,8.619983619983618,144,24,24,24,0,83.33333333333334
+ai_training,n1_reliable,0.75,0.8,856.896,8.619983619983618,144,24,24,24,0,83.33333333333334

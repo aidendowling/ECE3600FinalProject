@@ -1,7 +1,8 @@
-"""First-order Georgia data-center energy scenarios; see docs/methodology.md."""
+"""First-order Georgia data-center energy scenarios; see README.md."""
 import argparse
 import csv
 import json
+import math
 from pathlib import Path
 
 HOURS = 8760
@@ -9,14 +10,16 @@ HOURS = 8760
 # ---- Inputs (sourced) ----
 GA_RETAIL_2024_TWH = 150.0          # EIA Georgia State Electricity Profile 2024 (150,003,965 MWh)
 GA_CO2_LB_PER_MWH = 672             # EIA Georgia 2024 average emissions rate
-DC_NEW_GW = 7.0                     # ~80-90% of Georgia Power's ~8.2-8.5 GW load growth by 2031 (IRP / NRDC testimony "nearly 7 GW")
+DC_NEW_GW = 7.0                     # scenario: ~85% of the 2025 IRP's ~8,200 MW peak growth to 2030/31, ~80% data centers
 OPENAI_GW = 3.2                     # Georgia Power-OpenAI contract, Effingham Co., phased 2028-2032
+PUE = 1.40                          # LBNL 2024 report fig. 4.6: U.S. average PUE in 2023
 WUE = {"AWS fleet avg 2024 (0.15)": 0.15,
        "US avg 2023, LBNL (0.36)": 0.36,
-       "Evaporative-heavy (1.9)": 1.9}  # L/kWh, site (direct) water
-INDIRECT_L_PER_KWH = 4.52           # LBNL 2023 national avg water consumed per kWh generated
+       "Evaporative-heavy (1.9)": 1.9}  # L per IT kWh, site (direct) water; 1.9 is an illustrative high case
+INDIRECT_L_PER_KWH = 4.52           # LBNL 2024 report: 2023 water consumed per kWh used by U.S. data centers
 SMR_MW, SMR_CF = 300, 0.90          # BWRX-300 nameplate; CF is an assumption typical of US nuclear
-SMR_FOAK_B, SMR_NOAK_B = 5.4, 3.7   # TVA draft 2025 IRP: first unit ~$5.4B, later units ~$3.7B
+SMR_FOAK_B = 17949 * SMR_MW / 1e6   # TVA draft 2025 IRP (news reports): $17,949/kW for a first unit, ~$5.4B
+SMR_NOAK_B = 3.7                    # later units ~$3.7B (analyst-derived, same reports)
 
 # ---- Assumptions ----
 LOAD_FACTORS = {"low": 0.60, "mid": 0.75, "high": 0.90}   # average draw / contracted peak
@@ -40,15 +43,16 @@ def calculate(load_gw=DC_NEW_GW, load_factors=None):
     for name, lf in factors.items():
         energy = twh(load_gw, lf)
         units = energy / smr_energy
-        # Nearest-unit illustration reproduces the presentation, not a build plan.
-        cost_units = round(units)
+        # Whole units to cover the contracted load; energy equivalence alone would not meet the peak.
+        cost_units = math.ceil(load_gw * 1000 / SMR_MW - 1e-9)
         scenarios[name] = {
             "load_factor": lf,
             "energy_twh": energy,
             "share_of_2024_sales_pct": energy / GA_RETAIL_2024_TWH * 100,
             "co2_mt_grid_average": energy * GA_CO2_LB_PER_MWH * 0.000453592,
             "co2_mt_new_gas": energy * NGCC_T_PER_MWH,
-            "direct_water_mgd": {label: mgd(energy * 1e9 * wue) for label, wue in WUE.items()},
+            # WUE is per IT kWh (LBNL 2024), so divide facility energy by PUE.
+            "direct_water_mgd": {label: mgd(energy / PUE * 1e9 * wue) for label, wue in WUE.items()},
             "indirect_water_mgd": mgd(energy * 1e9 * INDIRECT_L_PER_KWH),
             "smr_energy_equivalent_units": units,
             "smr_capacity_equivalent_units": load_gw * 1000 / SMR_MW,
@@ -58,7 +62,7 @@ def calculate(load_gw=DC_NEW_GW, load_factors=None):
         }
     return {
         "inputs": {"new_load_gw": load_gw, "baseline_sales_twh": GA_RETAIL_2024_TWH,
-                   "hours_per_year": HOURS, "smr_mw": SMR_MW, "smr_capacity_factor": SMR_CF},
+                   "hours_per_year": HOURS, "pue": PUE, "smr_mw": SMR_MW, "smr_capacity_factor": SMR_CF},
         "scenarios": scenarios,
         "openai_reference": {"contract_gw": OPENAI_GW, "load_factor": 0.75,
                              "energy_twh": twh(OPENAI_GW, 0.75),
