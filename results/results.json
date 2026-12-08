@@ -1,0 +1,72 @@
+{
+  "inputs": {
+    "new_load_gw": 7.0,
+    "baseline_sales_twh": 150.0,
+    "hours_per_year": 8760,
+    "pue": 1.4,
+    "smr_mw": 300,
+    "smr_capacity_factor": 0.9
+  },
+  "scenarios": {
+    "low": {
+      "load_factor": 0.6,
+      "energy_twh": 36.792,
+      "share_of_2024_sales_pct": 24.528,
+      "co2_mt_grid_average": 11.214710212608,
+      "co2_mt_new_gas": 13.61304,
+      "direct_water_mgd": {
+        "AWS fleet avg 2024 (0.15)": 2.853059510066281,
+        "US avg 2023, LBNL (0.36)": 6.847342824159074,
+        "Evaporative-heavy (1.9)": 36.13875379417289
+      },
+      "indirect_water_mgd": 120.36107053132947,
+      "smr_energy_equivalent_units": 15.555555555555555,
+      "smr_capacity_equivalent_units": 23.333333333333332,
+      "smr_units_used_for_cost": 24,
+      "smr_cost_all_foak_billion_usd": 129.2328,
+      "smr_cost_first_foak_rest_noak_billion_usd": 90.4847
+    },
+    "mid": {
+      "load_factor": 0.75,
+      "energy_twh": 45.99,
+      "share_of_2024_sales_pct": 30.660000000000004,
+      "co2_mt_grid_average": 14.018387765760002,
+      "co2_mt_new_gas": 17.0163,
+      "direct_water_mgd": {
+        "AWS fleet avg 2024 (0.15)": 3.5663243875828505,
+        "US avg 2023, LBNL (0.36)": 8.559178530198842,
+        "Evaporative-heavy (1.9)": 45.17344224271611
+      },
+      "indirect_water_mgd": 150.45133816416185,
+      "smr_energy_equivalent_units": 19.444444444444443,
+      "smr_capacity_equivalent_units": 23.333333333333332,
+      "smr_units_used_for_cost": 24,
+      "smr_cost_all_foak_billion_usd": 129.2328,
+      "smr_cost_first_foak_rest_noak_billion_usd": 90.4847
+    },
+    "high": {
+      "load_factor": 0.9,
+      "energy_twh": 55.188,
+      "share_of_2024_sales_pct": 36.792,
+      "co2_mt_grid_average": 16.822065318912003,
+      "co2_mt_new_gas": 20.41956,
+      "direct_water_mgd": {
+        "AWS fleet avg 2024 (0.15)": 4.279589265099421,
+        "US avg 2023, LBNL (0.36)": 10.27101423623861,
+        "Evaporative-heavy (1.9)": 54.20813069125934
+      },
+      "indirect_water_mgd": 180.54160579699425,
+      "smr_energy_equivalent_units": 23.333333333333332,
+      "smr_capacity_equivalent_units": 23.333333333333332,
+      "smr_units_used_for_cost": 24,
+      "smr_cost_all_foak_billion_usd": 129.2328,
+      "smr_cost_first_foak_rest_noak_billion_usd": 90.4847
+    }
+  },
+  "openai_reference": {
+    "contract_gw": 3.2,
+    "load_factor": 0.75,
+    "energy_twh": 21.024000000000004,
+    "share_of_2024_sales_pct": 14.016000000000004
+  }
+}

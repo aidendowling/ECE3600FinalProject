@@ -1,0 +1,25 @@
+metric,value,note
+sales_total_twh,153.163002,2025 retail sales
+sales_growth_pct,12.72079339576253,2015-2025
+commercial_growth_pct,21.155241987307427,2015-2025; includes most data centers
+commercial_growth_since_2019_pct,20.489547512231287,2019-2025
+residential_growth_pct,11.513404872065959,2015-2025
+industrial_growth_pct,2.5533761393865984,2015-2025
+net_import_share_pct,4.880167470209285,"2025; sales minus in-state generation, ignores losses"
+mid_scenario_vs_decade_growth,2.660721245798401,46.0 TWh mid case / 2015-2025 sales growth
+mid_scenario_share_pct,30.026833764984573,of 2025 sales
+gen_share_coal_2005_pct,63.791324885584686,of in-state net generation
+gen_share_gas_2005_pct,7.149472972042329,of in-state net generation
+gen_share_nuclear_2005_pct,23.073641173890355,of in-state net generation
+gen_share_hydro_2005_pct,2.9502562313612035,of in-state net generation
+gen_share_solar_2005_pct,0.0,of in-state net generation
+gen_share_coal_2015_pct,28.824123492528965,of in-state net generation
+gen_share_gas_2015_pct,39.17876846585402,of in-state net generation
+gen_share_nuclear_2015_pct,26.26844757240178,of in-state net generation
+gen_share_hydro_2015_pct,2.3161090549699854,of in-state net generation
+gen_share_solar_2015_pct,0.10049224681495735,of in-state net generation
+gen_share_coal_2025_pct,13.719224890060046,of in-state net generation
+gen_share_gas_2025_pct,38.61941408907454,of in-state net generation
+gen_share_nuclear_2025_pct,35.160518040177955,of in-state net generation
+gen_share_hydro_2025_pct,1.8810325113687336,of in-state net generation
+gen_share_solar_2025_pct,7.678553468271882,of in-state net generation
