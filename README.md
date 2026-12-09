@@ -4,7 +4,7 @@
 
 How much electricity would proposed data centers add to Georgia's energy use, peak demand, emissions and water use, and can efficiency and flexible scheduling reduce what has to be built? The slides (`ECE3600_Powering_the_Peach_State.pdf`) present the research; this repository holds the data, code and results behind them.
 
-**Recorded presentation:** [Powering the Peach State](https://youtu.be/IWVAoXYJiDI)
+**Recorded presentation:** [Powering the Peach State](https://youtu.be/yl1Yd4-W6-c)
 
 ## Contents
 
