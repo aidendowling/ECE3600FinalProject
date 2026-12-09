@@ -2,14 +2,16 @@
 
 **Data center energy use in Georgia · ECE 3600 final project (Option 1)**
 
-How much electricity would proposed data centers add to Georgia's energy use, peak demand, emissions and water use, and can efficiency and flexible scheduling reduce what has to be built? The slides (`ECE3600_Powering_the_Peach_State.pptx`) present the research; this repository holds the data, code and results behind them.
+How much electricity would proposed data centers add to Georgia's energy use, peak demand, emissions and water use, and can efficiency and flexible scheduling reduce what has to be built? The slides (`ECE3600_Powering_the_Peach_State.pdf`) present the research; this repository holds the data, code and results behind them.
+
+**Recorded presentation:** <!-- Add the YouTube link here --> [YouTube](https://www.youtube.com/)
 
 ## Contents
 
 | Path | Contents |
 | --- | --- |
-| `ECE3600_Powering_the_Peach_State.pptx` | Presentation |
-| `references/` | The five reference papers (PDF); `references/additional/` holds other public documents cited |
+| `ECE3600_Powering_the_Peach_State.pdf` | Presentation |
+| `references/` | Reference documents (PDF): the five reference papers (1–5) and other public documents cited (6–10) |
 | `data/` | Raw data (see below) |
 | `model.py` | Annual energy, CO2, water and SMR scenarios |
 | `history.py` | Georgia retail sales, generation mix and capacity since 1990 |
@@ -124,20 +126,18 @@ Emission signals are an hourly average factor (EIA national per-fuel rates appli
 
 ## References
 
-Five reference papers (`references/`):
+Reference documents (`references/`), the five reference papers first:
 
 1. Georgia Power, *2025 Integrated Resource Plan*, Georgia PSC Docket 56002, January 2025.
 2. A. Shehabi et al., *2024 United States Data Center Energy Usage Report*, Lawrence Berkeley National Laboratory, December 2024.
 3. Amazon, *2024 Sustainability Report*.
 4. IAEA ARIS, *Status Report: BWRX-300*, 2024.
 5. Carl Vinson Institute of Government, *Tax Incentive Evaluation: Georgia Data Center Sales & Use Tax Exemption*, December 2025.
-
-Additional public documents (`references/additional/`):
-
-- EIA / Sargent & Lundy, *Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies* (AEO2025), January 2024.
-- EIA, *Form EIA-930 Instructions*.
-- Georgia PSC news releases of 23 January 2025 (large-load rule: contracts and minimum bills above 100 MW) and 19 December 2025 (9,885 MW certified, Dockets 56298/56310).
-- Georgia Department of Audits and Accounts, revised summary of the tax evaluation, January 2026 (but-for job counts 8,505 construction and 1,641 operations).
+6. U.S. Energy Information Administration and Sargent & Lundy, *Capital Cost and Performance Characteristics for Utility-Scale Electric Power Generating Technologies* (AEO2025), January 2024.
+7. U.S. Energy Information Administration, *Form EIA-930: Hourly and Daily Balancing Authority Operations Report, Instructions*.
+8. Georgia Public Service Commission, news release on new rules for large-load customers (contracts and minimum bills above 100 MW), 23 January 2025.
+9. Georgia Public Service Commission, news release on certification of 9,885 MW of new resources, Dockets 56298 and 56310, 19 December 2025.
+10. Georgia Department of Audits and Accounts, *Tax Incentive Evaluation: Georgia Data Center Sales & Use Tax Exemption*, summary, December 2025, revised January 2026 (but-for job counts 8,505 construction and 1,641 operations).
 
 Other sources:
 
